@@ -137,7 +137,7 @@
   .carril.te-deute .fitxa{border-color:var(--deute);}
   .dorsal{
     position:absolute; bottom:-2px; right:-2px;
-    background:var(--pink); color:#11141a;
+    background:var(--pink); color:var(--sobre-pink, #11141a);
     font-family:'Oswald',sans-serif; font-weight:700; font-size:9.5px;
     min-width:16px; height:16px; border-radius:8px;
     display:flex; align-items:center; justify-content:center;
@@ -167,6 +167,16 @@
     text-transform:uppercase; padding:9px 16px; border-radius:9px; cursor:pointer;
   }
 </style>
+<link rel="stylesheet" href="tema.css">
+<script>
+  /* Abans de pintar res: si algú ha triat el fons clar, s'ha d'aplicar ARA.
+     Si s'espera al tema.js, la pàgina surt un instant fosca i després canvia. */
+  try {
+    if (localStorage.getItem('mcbf-tema') === 'clar')
+      document.documentElement.setAttribute('data-tema', 'clar');
+  } catch (e) { /* mode privat: es queda amb el fosc */ }
+</script>
+<script src="tema.js" defer></script>
 </head>
 <body>
 <div class="wrap">

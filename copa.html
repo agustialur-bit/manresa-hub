@@ -52,7 +52,7 @@
     font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.08em;
     text-transform:uppercase; text-align:center;
   }
-  .tab.actiu{background:var(--pink); border-color:var(--pink); color:#11141a; font-weight:600;}
+  .tab.actiu{background:var(--pink); border-color:var(--pink); color:var(--sobre-pink, #11141a); font-weight:600;}
 
   /* ---- filtres ---- */
   .filtres{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
@@ -99,8 +99,8 @@
     content:""; position:absolute; top:1px; right:1px; bottom:1px; width:44px;
     pointer-events:none; opacity:0; transition:opacity .15s;
     border-radius:0 11px 11px 0;
-    background:linear-gradient(to left, var(--bg) 10%, rgba(17,20,26,.72) 55%,
-                               rgba(17,20,26,0));
+    background:linear-gradient(to left, var(--bg) 10%, var(--fade-mig, rgba(17,20,26,.72)) 55%,
+                               transparent);
   }
   .taula-marc.mes-dreta .taula-vista::after{opacity:1;}
   /* La pista va sobre la taula, no sota: les taules fan moltes pantalles
@@ -173,7 +173,7 @@
     border-radius:8px; padding:7px 11px; font-size:12px; font-weight:500;
     font-family:'Inter',sans-serif; cursor:pointer;
   }
-  .qui-chip.tria{background:var(--pink); border-color:var(--pink); color:#11141a;}
+  .qui-chip.tria{background:var(--pink); border-color:var(--pink); color:var(--sobre-pink, #11141a);}
   /* Amb cinc ja triades, les altres es veuen apagades: aixi es veu que el
      quintet esta ple sense haver de desactivar-les (desactivades, tocar-les
      no diria res i semblaria que l'app no respon). */
@@ -295,6 +295,16 @@
     border-radius:5px; padding:1px 5px; font-size:11px;
   }
 </style>
+<link rel="stylesheet" href="tema.css">
+<script>
+  /* Abans de pintar res: si algú ha triat el fons clar, s'ha d'aplicar ARA.
+     Si s'espera al tema.js, la pàgina surt un instant fosca i després canvia. */
+  try {
+    if (localStorage.getItem('mcbf-tema') === 'clar')
+      document.documentElement.setAttribute('data-tema', 'clar');
+  } catch (e) { /* mode privat: es queda amb el fosc */ }
+</script>
+<script src="tema.js" defer></script>
 </head>
 <body>
 <div class="wrap">

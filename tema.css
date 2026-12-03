@@ -1,0 +1,79 @@
+/* ════════════════════════════════════════════════════════════════════════
+   El fons clar
+   ════════════════════════════════════════════════════════════════════════
+   Igual que a l'app de càrregues: NOMÉS s'activa si algú toca el botó. A
+   posta NO hi ha cap @media (prefers-color-scheme); si n'hi hagués, tothom
+   que tingui el mòbil en mode clar es trobaria l'app canviada sense que
+   ningú li hagués dit res.
+
+   Els colors no són una inversió. Sobre blanc, el magenta, el verd i el
+   vermell del fosc no es llegeixen i han de baixar de to. El magenta dels
+   FARCIMENTS es queda viu, que és el del club, i només canvia el que fa
+   de text a sobre (--sobre-pink).
+
+   Aquest full es carrega DESPRÉS del <style> de cada pàgina: així les
+   línies d'aquí guanyen quan les dues regles pesen igual.              */
+
+/* Lletra que va a sobre d'un farciment magenta. Al fosc és gairebé negra;
+   al clar, el magenta s'enfosqueix i hi ha d'anar blanca. */
+:root{ --sobre-pink:#11141a; }
+
+:root[data-tema="clar"]{
+  --bg:#f3f5f8;
+  --bg-raised:#ffffff;
+  --bg-raised-2:#eaeef3;
+  --line:#d7dde5;
+  --pink:#e3186b;
+  --pink-dim:#ad1252;
+  --text:#171a1f;
+  --text-dim:#5f6774;
+  --sobre-pink:#ffffff;
+
+  /* Els extres d'algunes pàgines (sempre lletra o vores, mai farciments
+     grossos: per això poden ser foscos). */
+  --ok:#1f8f4e;
+  --mal:#c81e3c;
+  --or:#9a6a00;
+  --deute:#c81e3c;
+  /* El degradat que avisa que la taula segueix cap a la dreta. */
+  --fade-mig:rgba(243,245,248,.72);
+
+  /* El mapa de tir va amb una paleta seva. */
+  --card:#ffffff;
+  --muted:#5f6774;
+  --accent:#b50d26;
+  --court:#dfe5ec;
+  --courtLine:#5b6878;
+}
+
+/* ── El botó ──────────────────────────────────────────────
+   Només surt a la portada, a dalt a la dreta: el que s'hi tria val per a
+   tota l'app i no cal repetir-lo a cada pantalla. */
+.boto-tema{
+  position:fixed; z-index:50;
+  top:calc(14px + env(safe-area-inset-top)); right:14px;
+  width:38px; height:38px; border-radius:10px;
+  background:var(--bg-raised, var(--card, #181c24));
+  border:1px solid var(--line, #2a2f3a);
+  color:var(--text, #f2f1ee);
+  font-size:17px; line-height:1; cursor:pointer; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.boto-tema:active{transform:scale(.94);}
+
+/* ── Retocs de pàgines concretes ──────────────────────────────────────── */
+
+/* Vídeos: el triangle de play va dins d'un cercle fosc posat sobre la
+   miniatura. Amb --text fosc es quedava invisible. */
+:root[data-tema="clar"] .thumb .play svg{fill:#f2f1ee;}
+
+/* Portada: el color del toc d'una tecla estava escrit a mà. */
+:root[data-tema="clar"] a.tile:active{background:#e8ecf2;}
+
+/* Mapa de tir: coses que anaven amb colors escrits a mà. */
+:root[data-tema="clar"] select{background:#ffffff;}
+:root[data-tema="clar"] .bar{background:#dde3ea;}
+:root[data-tema="clar"] .tag{background:#e8ecf2; color:#3f4854;}
+:root[data-tema="clar"] .zone.sel{stroke:#171a1f;}
+:root[data-tema="clar"] .warn{color:#9a6a00;}

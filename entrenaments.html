@@ -80,7 +80,7 @@
     background:var(--bg-raised); color:var(--text); font-size:13.5px;
     font-family:'Inter',sans-serif; cursor:pointer; user-select:none;
   }
-  .chip.selected{background:var(--pink); border-color:var(--pink); color:#11141a; font-weight:600;}
+  .chip.selected{background:var(--pink); border-color:var(--pink); color:var(--sobre-pink, #11141a); font-weight:600;}
 
   .entry-row{
     display:flex; align-items:center; gap:10px;
@@ -97,7 +97,7 @@
     letter-spacing:.06em; text-transform:uppercase; cursor:pointer;
     margin-top:16px;
   }
-  .btn-primary{background:var(--pink); color:#11141a;}
+  .btn-primary{background:var(--pink); color:var(--sobre-pink, #11141a);}
   .btn-primary:disabled{background:var(--bg-raised-2); color:var(--text-dim);}
   .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--text);}
 
@@ -153,13 +153,23 @@
   .toast{
     position:fixed; left:20px; right:20px; bottom:28px;
     max-width:420px; margin:0 auto;
-    background:var(--pink); color:#11141a; font-weight:600;
+    background:var(--pink); color:var(--sobre-pink, #11141a); font-weight:600;
     font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.04em;
     text-align:center; padding:14px; border-radius:12px;
     display:none; text-transform:uppercase;
   }
   .spinner{text-align:center; color:var(--text-dim); font-size:13px; padding:20px;}
 </style>
+<link rel="stylesheet" href="tema.css">
+<script>
+  /* Abans de pintar res: si algú ha triat el fons clar, s'ha d'aplicar ARA.
+     Si s'espera al tema.js, la pàgina surt un instant fosca i després canvia. */
+  try {
+    if (localStorage.getItem('mcbf-tema') === 'clar')
+      document.documentElement.setAttribute('data-tema', 'clar');
+  } catch (e) { /* mode privat: es queda amb el fosc */ }
+</script>
+<script src="tema.js" defer></script>
 </head>
 <body>
 <div class="wrap">

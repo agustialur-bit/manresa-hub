@@ -92,6 +92,16 @@
   .tile-sub{font-size:13px; color:var(--text-dim); line-height:1.35;}
   .tile-arrow{flex:0 0 auto; color:var(--text-dim); font-size:18px;}
 </style>
+<link rel="stylesheet" href="tema.css">
+<script>
+  /* Abans de pintar res: si algú ha triat el fons clar, s'ha d'aplicar ARA.
+     Si s'espera al tema.js, la pàgina surt un instant fosca i després canvia. */
+  try {
+    if (localStorage.getItem('mcbf-tema') === 'clar')
+      document.documentElement.setAttribute('data-tema', 'clar');
+  } catch (e) { /* mode privat: es queda amb el fosc */ }
+</script>
+<script src="tema.js" defer></script>
 </head>
 <body>
 <div class="wrap">

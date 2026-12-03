@@ -1,10 +1,10 @@
 /* Puja el número de VERSIO cada cop que publiquis canvis: això fa que els
    mòbils esborrin la còpia antiga i es quedin només amb la nova. */
-const VERSIO = 'v18';
+const VERSIO = 'v19';
 const CACHE = 'manresa-hub-' + VERSIO;
 
 // Fitxers que gairebé no canvien: es serveixen de la còpia local.
-const ESTATICS = ['./manifest.json', './icon-192.png', './icon-512.png'];
+const ESTATICS = ['./manifest.json', './icon-192.png', './icon-512.png', './tema.css', './tema.js'];
 // Pàgines: es precarreguen per poder obrir l'app sense cobertura, però es
 // demanen sempre a la xarxa primer (mira el 'fetch' de més avall).
 const PAGINES = ['./', './index.html', './entrenaments.html', './feedback.html', './multes.html', './videos.html', './videos-rivals.html', './copa.html', './informes.html', './conquesta.html'];
