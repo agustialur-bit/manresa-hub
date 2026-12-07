@@ -17,6 +17,9 @@
     --bg:#11141a; --bg-raised:#181c24; --bg-raised-2:#1e2330;
     --line:#2a2f3a; --pink:#ff2d78; --pink-dim:#c21f5c;
     --text:#f2f1ee; --text-dim:#8b93a3;
+    /* L'escala del feedback de les jugadores, igual que a feedback.html:
+       1 molt bé ... 5 molt cansada. */
+    --c1:#34d399; --c2:#a3e635; --c3:#fbbf24; --c4:#fb923c; --c5:#f43f5e;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0; background:var(--bg); color:var(--text);}
@@ -192,6 +195,44 @@
     font-size:12.5px; color:var(--text-dim); text-align:right;
   }
 
+  /* ---- la càrrega al costat del feedback ---- */
+  .dia-comp{
+    background:var(--bg-raised); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; margin-bottom:10px;
+  }
+  .dia-comp .cap{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:10px; margin-bottom:12px;
+  }
+  .dia-comp .dia{
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:15px;
+    text-transform:uppercase;
+  }
+  .dia-comp .min{color:var(--text-dim); font-size:12.5px; flex:0 0 auto;}
+  /* Tres columnes: l'etiqueta, la barra i el número. Les dues barres queden
+     alineades entre elles, que és l'únic que fa que es puguin comparar
+     d'un cop d'ull. */
+  .fila-comp{
+    display:grid; grid-template-columns:92px 1fr 56px; gap:10px;
+    align-items:center; margin-bottom:9px;
+  }
+  .fila-comp:last-of-type{margin-bottom:0;}
+  .fila-comp .et{color:var(--text-dim); font-size:12px; line-height:1.25;}
+  .fila-comp .pista{
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:999px; height:13px; overflow:hidden;
+  }
+  /* display:block o l'alçada no s'aplica: un span es queda en línia. */
+  .fila-comp .ple{display:block; height:100%; border-radius:999px;}
+  .fila-comp .n{
+    text-align:right; font-weight:700; font-size:14px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .dia-comp .peu{
+    color:var(--text-dim); font-size:11.5px; margin:10px 0 0;
+    padding-top:9px; border-top:1px solid var(--line);
+  }
+
   .heatmap-legend{
     display:flex; align-items:center; gap:6px; margin-bottom:14px;
     font-size:11.5px; color:var(--text-dim);
@@ -273,6 +314,14 @@
       </div>
       <div class="arrow">›</div>
     </div>
+    <div class="menu-tile" onclick="goTo('carrega')">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+      <div>
+        <div class="tt">Càrrega i feedback</div>
+        <div class="ts">Com de dura era i com han acabat</div>
+      </div>
+      <div class="arrow">›</div>
+    </div>
     <a class="menu-tile" href="https://drive.google.com/drive/folders/1U-CXjkFQ6o0kSohcI00sfGRm8xG8BZc-?usp=drive_link" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M6 3h8l5 5v13H6z"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></div>
       <div>
@@ -309,6 +358,11 @@
   <!-- GRÀFIC -->
   <div class="view" id="view-grafic">
     <div id="graficBox"></div>
+  </div>
+
+  <!-- CÀRREGA I FEEDBACK -->
+  <div class="view" id="view-carrega">
+    <div id="carregaBox"></div>
   </div>
 
 </div>
@@ -498,13 +552,15 @@
     document.getElementById('pageTitle').textContent =
       view === 'menu' ? 'Entrenaments' :
       view === 'registrar' ? 'Registrar' :
-      view === 'grafic' ? 'Resum gràfic' : 'Resum';
+      view === 'grafic' ? 'Resum gràfic' :
+      view === 'carrega' ? 'Càrrega i feedback' : 'Resum';
     document.getElementById('backBtn').onclick = (e) => {
       if (view !== 'menu') { e.preventDefault(); goTo('menu'); }
     };
     if (view === 'registrar') resetRegistrar();
     if (view === 'consultar') loadConsultar();
     if (view === 'grafic') loadGrafic();
+    if (view === 'carrega') loadCarrega();
   }
 
   function resetRegistrar(){
@@ -722,6 +778,125 @@
       });
     } catch(err){
       list.innerHTML = '<div class="empty">No s\'ha pogut connectar amb el registre.</div>';
+    }
+  }
+
+  /* ── La càrrega de la sessió al costat del que han contestat elles ──────
+
+     Són DUES coses diferents i a posta no es barregen en un sol número:
+
+       - La duresa surt del que hem muntat nosaltres (pes × minuts) i diu
+         com d'exigent era la sessió.
+       - El cansament surt d'elles i diu com han ACABAT, que no és el
+         mateix: hi pesen el son, els exàmens, el partit del cap de setmana
+         i com van arribar.
+
+     Per això cadascuna va amb la seva escala i la seva barra, i el que es
+     mira és si pugen i baixen juntes, no si el número quadra.             */
+  const ESCALA_FB = [
+    { v: 1, nom: 'Molt bé',      color: 'var(--c1)', emoji: '😃' },
+    { v: 2, nom: 'Bé',           color: 'var(--c2)', emoji: '🙂' },
+    { v: 3, nom: 'Normal',       color: 'var(--c3)', emoji: '😐' },
+    { v: 4, nom: 'Cansada',      color: 'var(--c4)', emoji: '😓' },
+    { v: 5, nom: 'Molt cansada', color: 'var(--c5)', emoji: '🥵' }
+  ];
+
+  function diaLlarg(iso){
+    const noms = ['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'];
+    const [y,m,d] = iso.split('-').map(Number);
+    return noms[new Date(y, m - 1, d).getDay()] || '';
+  }
+
+  function barra(frac, color){
+    const p = Math.max(0, Math.min(1, frac || 0));
+    return '<span class="pista"><span class="ple" style="width:' +
+      (p * 100).toFixed(1) + '%; background:' + color + '"></span></span>';
+  }
+
+  async function loadCarrega(){
+    const box = document.getElementById('carregaBox');
+    box.innerHTML = '<div class="spinner">Carregant...</div>';
+    try{
+      const data = await apiLlegeix();
+      const registres = data.registres || [];
+      const feedback = data.feedback || [];
+
+      // Per dia: minuts, càrrega i si en tenim (els registres d'abans del
+      // catàleg d'exercicis no porten càrrega).
+      const dies = {};
+      registres.forEach(r => {
+        const d = dies[r.data] || (dies[r.data] = { min: 0, car: 0, ambCar: false });
+        d.min += Number(r.minuts || 0);
+        if (r.carrega){ d.car += Number(r.carrega); d.ambCar = true; }
+      });
+
+      /* Una jugadora pot contestar dos cops el mateix dia: ens quedem amb
+         l'última, igual que fa la pantalla de feedback. */
+      const respostes = {};
+      feedback.forEach(f => {
+        const e = ESCALA_FB.filter(x => x.nom === f.cansament)[0];
+        if (!e) return;
+        if (!respostes[f.data]) respostes[f.data] = {};
+        respostes[f.data][f.jugadora] = e.v;
+      });
+
+      const ordre = Object.keys(dies).sort((a, b) => (a < b ? 1 : -1));
+      if (!ordre.length){
+        box.innerHTML = '<div class="empty">Encara no hi ha cap entrenament registrat.</div>';
+        return;
+      }
+
+      box.innerHTML = ordre.map(d => {
+        const s = dies[d];
+        const duresa = (s.ambCar && s.min) ? Math.min(10, (s.car / s.min) / PES_DE_10 * 10) : null;
+        const vals = Object.keys(respostes[d] || {}).map(k => respostes[d][k]);
+        const mitjana = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        const e = mitjana === null ? null :
+          (ESCALA_FB.filter(x => x.v === Math.round(mitjana))[0] || ESCALA_FB[2]);
+
+        return '<div class="dia-comp">' +
+          '<div class="cap">' +
+            '<span class="dia">' + formatDisplayDate(d) + ' &middot; ' + diaLlarg(d) + '</span>' +
+            '<span class="min">' + s.min + ' min' +
+              (s.ambCar ? ' &middot; c&agrave;rrega ' + mil(s.car) : '') + '</span>' +
+          '</div>' +
+
+          '<div class="fila-comp">' +
+            '<span class="et">Duresa</span>' +
+            (duresa === null
+              ? '<span class="et" style="grid-column:2/4">Aquest dia es va registrar ' +
+                'abans que hi hagu&eacute;s els pesos.</span>'
+              : barra(duresa / 10, 'var(--pink)') +
+                '<span class="n">' + coma(duresa.toFixed(1)) + '<span style="color:var(--text-dim); ' +
+                'font-weight:500">/10</span></span>') +
+          '</div>' +
+
+          '<div class="fila-comp">' +
+            '<span class="et">Com han acabat</span>' +
+            (mitjana === null
+              ? '<span class="et" style="grid-column:2/4">Cap jugadora no va contestar.</span>'
+              : barra((mitjana - 1) / 4, e.color) +
+                '<span class="n">' + coma(mitjana.toFixed(1)) + '<span style="color:var(--text-dim); ' +
+                'font-weight:500">/5</span></span>') +
+          '</div>' +
+
+          (mitjana === null ? '' :
+            '<p class="peu">' + e.emoji + ' ' + esc(e.nom.toLowerCase()) + ' de mitjana &middot; ' +
+              vals.length + (vals.length === 1 ? ' resposta' : ' respostes') + '</p>') +
+        '</div>';
+      }).join('') +
+
+      '<p class="nota" style="margin-top:16px">Les dues barres <b>no mesuren el ' +
+        'mateix</b> i per aix&ograve; cadascuna va amb la seva escala. La duresa surt del que ' +
+        'hem muntat nosaltres (pes &times; minuts) i diu com d&rsquo;exigent era la sessi&oacute;; ' +
+        'el cansament surt d&rsquo;elles i diu com han <b>acabat</b>, que tamb&eacute; dep&egrave;n ' +
+        'del son, dels ex&agrave;mens o del partit del cap de setmana. El que val la pena ' +
+        'mirar &eacute;s si pugen i baixen juntes, i sobretot els dies que no ho fan.</p>' +
+      '<p class="nota">Els dies sense c&agrave;rrega s&oacute;n els que es van registrar amb ' +
+        'els conceptes d&rsquo;abans, que no portaven pes.</p>';
+
+    } catch(err){
+      box.innerHTML = '<div class="empty">No s&rsquo;ha pogut connectar amb el registre.</div>';
     }
   }
 
