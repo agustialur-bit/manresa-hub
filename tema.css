@@ -68,6 +68,12 @@
    miniatura. Amb --text fosc es quedava invisible. */
 :root[data-tema="clar"] .thumb .play svg{fill:#f2f1ee;}
 
+/* Els desplegables del navegador (el calendari d'un camp de data, les
+   barres de desplaçament) segueixen color-scheme, que les pàgines deixen
+   fixat en fosc. En clar, el calendari sortia negre sobre la pàgina blanca. */
+:root[data-tema="clar"],
+:root[data-tema="clar"] input[type="date"]{color-scheme:light;}
+
 /* Portada: el color del toc d'una tecla estava escrit a mà. */
 :root[data-tema="clar"] a.tile:active{background:#e8ecf2;}
 

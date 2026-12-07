@@ -2,8 +2,16 @@
  * Codi per al full de càlcul "Entrenaments".
  *
  * CONFIGURACIÓ PRÈVIA AL SHEET (fer-ho abans de desplegar):
- * 1) Pestanya "Registres" — Fila 1 (capçalera): Data | Concepte | Minuts
- * 2) Pestanya "Conceptes" — un concepte per fila a la columna A (sense capçalera)
+ * 1) Pestanya "Registres" — Fila 1 (capçalera):
+ *    Data | Concepte | Minuts | Exercici | Competitiu | Pes | Càrrega
+ *    El "Concepte" és el BLOC de l'exercici (Escalfament, 3x3, Tir...) i
+ *    l'"Exercici" la variant de dins del bloc (Continuat, Mitja pista...).
+ *    El "Pes" és el que s'ha aplicat aquell dia, bonus de competitiu inclòs,
+ *    i la "Càrrega" és pes × minuts. Es desen tal com eren: si més endavant
+ *    es canvia un pes, la història no es mou.
+ *    Les files d'abans del 12/2026 només tenen les tres primeres columnes.
+ * 2) Pestanya "Conceptes" — ja no es fa servir: els exercicis i els pesos
+ *    els porta l'app. Es pot deixar al full, que no fa nosa.
  * 3) Pestanya "Feedback" — Fila 1 (capçalera): Data | Jugadora | Cansament | Comentari
  * 4) Pestanya "Videos" — Fila 1 (capçalera): Data | Títol | URL
  *    (vídeos de YouTube dels NOSTRES partits; per afegir-ne un de nou,
@@ -86,7 +94,12 @@ function doGet(e) {
     for (var i = 1; i < regData.length; i++) { // salta capçalera
       var row = regData[i];
       if (!row[0]) continue;
-      registres.push({ data: formatData_(row[0]), concepte: row[1], minuts: row[2] });
+      registres.push({
+        data: formatData_(row[0]), concepte: row[1], minuts: row[2],
+        // Les files velles no tenen aquestes columnes: hi van en blanc.
+        exercici: String(row[3] || ''), competitiu: !!row[4],
+        pes: row[5] || '', carrega: row[6] || ''
+      });
     }
   }
 
@@ -147,7 +160,9 @@ function doPost(e) {
   var sheet = ss.getSheetByName('Registres');
   var entries = body.entries || [];
   entries.forEach(function (entry) {
-    sheet.appendRow([entry.data, entry.concepte, entry.minuts]);
+    sheet.appendRow([entry.data, entry.concepte, entry.minuts,
+                     entry.exercici || '', entry.competitiu ? 'sí' : '',
+                     entry.pes || '', entry.carrega || '']);
   });
 
   return ContentService
